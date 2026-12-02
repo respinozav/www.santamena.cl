@@ -182,27 +182,22 @@ async function startServer() {
     res.status(201).json(response);
   });
 
-  app.post('/api/contacto', (req, res) => {
-    const body = req.body as Partial<ContactoCreatePayload>;
-    if (!body.nombre_contacto || body.nombre_contacto.trim().length < 2) {
-      res.status(400).json({ detail: 'Ingrese su nombre o razón social.' });
-      return;
+  app.post('/api/contacto', async (req, res) => {
+    try {
+      const upstream = await fetch(`${BACKEND_URL}/api/contacto`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req.body),
+      });
+      const textBody = await upstream.text();
+      res.status(upstream.status);
+      res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/json');
+      res.send(textBody);
+    } catch {
+      res.status(502).json({
+        detail: `No se pudo conectar con el backend Python en ${BACKEND_URL}. Verifica que FastAPI esté ejecutándose.`,
+      });
     }
-    if (!body.correo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.correo.trim())) {
-      res.status(400).json({ detail: 'Ingrese un correo electrónico válido.' });
-      return;
-    }
-    if (!body.mensaje || body.mensaje.trim().length < 8) {
-      res.status(400).json({ detail: 'Escriba el detalle de su consulta comercial.' });
-      return;
-    }
-
-    res.status(201).json({
-      id: `CON-${Date.now().toString().slice(-6)}`,
-      estado: 'ENVIADO',
-      notificacion_enviada_a: 'ventas@santamena.cl',
-      mensaje: 'Su consulta fue enviada correctamente a ventas@santamena.cl. Un ejecutivo responderá a la brevedad.',
-    });
   });
 
   if (!IS_PROD) {

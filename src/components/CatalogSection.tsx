@@ -1,7 +1,33 @@
-import React, { useMemo, useState } from 'react';
-import { LayoutGrid, Layers, RotateCcw, Search, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  Layers,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
 import type { CatalogoProducto } from '../types/catalog';
 import { ProductCard } from './ProductCard';
+
+const ITEMS_PER_PAGE = 12;
+
+function getPageNumbers(current: number, total: number): Array<number | 'ellipsis'> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: Array<number | 'ellipsis'> = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) pages.push('ellipsis');
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push('ellipsis');
+
+  pages.push(total);
+  return pages;
+}
 
 interface CatalogSectionProps {
   productos: CatalogoProducto[];
@@ -25,6 +51,11 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
   onSearchChange,
 }) => {
   const [groupByCategory, setGroupByCategory] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory, searchQuery, groupByCategory]);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -56,9 +87,17 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
     });
   }, [productos, activeCategory, searchQuery]);
 
+  const totalPages = Math.max(1, Math.ceil(visibleProducts.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedProducts = useMemo(
+    () => visibleProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE),
+    [visibleProducts, startIndex]
+  );
+
   const groupedProducts = useMemo(() => {
     const groups = new Map<string, CatalogoProducto[]>();
-    for (const p of visibleProducts) {
+    for (const p of paginatedProducts) {
       const list = groups.get(p.categoria);
       if (list) {
         list.push(p);
@@ -67,7 +106,16 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
       }
     }
     return Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b, 'es'));
-  }, [visibleProducts]);
+  }, [paginatedProducts]);
+
+  const handlePageChange = (page: number) => {
+    const next = Math.max(1, Math.min(totalPages, page));
+    setCurrentPage(next);
+    const el = document.getElementById('catalogo');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const handleResetFilters = () => {
     onSelectCategory('todos');
@@ -91,8 +139,20 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             </p>
           </div>
           <div className="text-sm text-slate-600 tabular-nums shrink-0">
-            Mostrando <strong className="text-[#0F172A]">{visibleProducts.length}</strong>{' '}
-            {visibleProducts.length === 1 ? 'producto' : 'productos'}
+            {visibleProducts.length === 0 ? (
+              <>
+                Mostrando <strong className="text-[#0F172A]">0</strong> productos
+              </>
+            ) : (
+              <>
+                Mostrando{' '}
+                <strong className="text-[#0F172A]">
+                  {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, visibleProducts.length)}
+                </strong>{' '}
+                de <strong className="text-[#0F172A]">{visibleProducts.length}</strong>{' '}
+                {visibleProducts.length === 1 ? 'producto' : 'productos'}
+              </>
+            )}
           </div>
         </div>
 
@@ -251,30 +311,93 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               Limpiar filtros
             </button>
           </div>
-        ) : groupByCategory ? (
-          <div className="mt-6 space-y-10">
-            {groupedProducts.map(([categoriaNombre, items]) => (
-              <div key={categoriaNombre}>
-                <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
-                  <h3 className="text-lg font-bold text-[#0F172A]">{categoriaNombre}</h3>
-                  <span className="text-xs font-mono font-semibold text-slate-500 tabular-nums">
-                    {items.length} {items.length === 1 ? 'producto' : 'productos'}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-                  {items.map((producto) => (
-                    <ProductCard key={producto.id} producto={producto} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-            {visibleProducts.map((producto) => (
-              <ProductCard key={producto.id} producto={producto} />
-            ))}
-          </div>
+          <>
+            {groupByCategory ? (
+              <div className="mt-6 space-y-10">
+                {groupedProducts.map(([categoriaNombre, items]) => (
+                  <div key={categoriaNombre}>
+                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+                      <h3 className="text-lg font-bold text-[#0F172A]">{categoriaNombre}</h3>
+                      <span className="text-xs font-mono font-semibold text-slate-500 tabular-nums">
+                        {items.length} {items.length === 1 ? 'producto' : 'productos'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                      {items.map((producto) => (
+                        <ProductCard key={producto.id} producto={producto} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                {paginatedProducts.map((producto) => (
+                  <ProductCard key={producto.id} producto={producto} />
+                ))}
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <nav
+                aria-label="Paginación del catálogo"
+                className="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4"
+              >
+                <p className="text-xs sm:text-sm text-slate-600 tabular-nums">
+                  Página <strong className="text-[#0F172A]">{safePage}</strong> de{' '}
+                  <strong className="text-[#0F172A]">{totalPages}</strong>
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safePage - 1)}
+                    disabled={safePage <= 1}
+                    className="h-9 px-3 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-[#0F172A] disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    <span>Anterior</span>
+                  </button>
+
+                  {getPageNumbers(safePage, totalPages).map((item, idx) =>
+                    item === 'ellipsis' ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="w-9 h-9 inline-flex items-center justify-center text-sm text-slate-400 select-none"
+                      >
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handlePageChange(item)}
+                        aria-current={item === safePage ? 'page' : undefined}
+                        className={`min-w-[36px] h-9 px-2.5 text-sm font-semibold rounded-lg border tabular-nums transition-colors cursor-pointer ${
+                          item === safePage
+                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-[#0F172A]'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safePage + 1)}
+                    disabled={safePage >= totalPages}
+                    className="h-9 px-3 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-[#0F172A] disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <span>Siguiente</span>
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </nav>
+            )}
+          </>
         )}
       </div>
     </section>

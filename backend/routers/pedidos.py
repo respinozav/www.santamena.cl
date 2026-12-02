@@ -182,35 +182,25 @@ def crear_pedido_mayorista(
 
 
 @router.post("/contacto", response_model=ContactoOut, status_code=status.HTTP_201_CREATED)
-def enviar_contacto_comercial(
-    payload: ContactoCreate,
-    background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
-):
-    contacto = ContactoDB(
-        nombre_contacto=payload.nombre_contacto.strip(),
-        razon_social=payload.razon_social.strip() if payload.razon_social else None,
-        rut_empresa=payload.rut_empresa.strip() if payload.rut_empresa else None,
-        correo=str(payload.correo),
-        telefono=payload.telefono.strip(),
-        mensaje=payload.mensaje.strip(),
-    )
-    db.add(contacto)
-    db.commit()
-    db.refresh(contacto)
+def enviar_contacto_comercial(payload: ContactoCreate):
+    now = datetime.now(timezone.utc)
+    contacto_folio = f"CON-{now.strftime('%Y%m%d%H%M%S')}"
 
-    contacto_folio = f"CON-{contacto.id:05d}"
-
-    background_tasks.add_task(
-        enviar_notificacion_contacto,
-        contacto_id=contacto_folio,
-        nombre_contacto=contacto.nombre_contacto,
-        razon_social=contacto.razon_social,
-        rut_empresa=contacto.rut_empresa,
-        correo=contacto.correo,
-        telefono=contacto.telefono,
-        mensaje=contacto.mensaje,
-    )
+    try:
+        enviar_notificacion_contacto(
+            contacto_id=contacto_folio,
+            nombre_contacto=payload.nombre_contacto.strip(),
+            razon_social=payload.razon_social.strip() if payload.razon_social else None,
+            rut_empresa=payload.rut_empresa.strip() if payload.rut_empresa else None,
+            correo=str(payload.correo),
+            telefono=payload.telefono.strip(),
+            mensaje=payload.mensaje.strip(),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc
 
     return ContactoOut(
         id=contacto_folio,

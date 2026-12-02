@@ -24,13 +24,19 @@ jobs:
           AWS_SCHEME_BD: ${{ vars.AWS_SCHEME_BD || secrets.AWS_SCHEME_BD }}
           AWS_USER_BD: ${{ vars.AWS_USER_BD || secrets.AWS_USER_BD }}
           AWS_PASSWORD_BD: ${{ secrets.AWS_PASSWORD_BD || vars.AWS_PASSWORD_BD }}
+          VENTAS_EMAIL: ${{ vars.VENTAS_EMAIL || secrets.VENTAS_EMAIL }}
+          SMTP_HOST: ${{ vars.SMTP_HOST || secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || secrets.SMTP_PORT }}
+          SMTP_USER: ${{ vars.SMTP_USER || secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD || vars.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ vars.SMTP_FROM || secrets.SMTP_FROM }}
         with:
           host: ${{ vars.AWS_HOST || secrets.AWS_HOST }}
           username: ${{ vars.AWS_USERNAME || secrets.AWS_USERNAME }}
           key: ${{ secrets.AWS_PRIVATE_KEY }}
           command_timeout: 20m
           timeout: 60s
-          envs: DEPLOY_BRANCH,AWS_HOST_BD,AWS_SCHEME_BD,AWS_USER_BD,AWS_PASSWORD_BD
+          envs: DEPLOY_BRANCH,AWS_HOST_BD,AWS_SCHEME_BD,AWS_USER_BD,AWS_PASSWORD_BD,VENTAS_EMAIL,SMTP_HOST,SMTP_PORT,SMTP_USER,SMTP_PASSWORD,SMTP_FROM
           script: |
             set -e
 
@@ -62,6 +68,12 @@ jobs:
             DB_PASSWORD="$AWS_PASSWORD_BD"
             DB_SCHEMA="${AWS_SCHEME_BD:-bdsantamena}"
             DB_SSLMODE="require"
+            VENTAS_EMAIL="${VENTAS_EMAIL:-ventas@santamena.cl}"
+            SMTP_HOST="${SMTP_HOST:-mail.santamena.cl}"
+            SMTP_PORT="${SMTP_PORT:-587}"
+            SMTP_USER="${SMTP_USER:-}"
+            SMTP_PASSWORD="${SMTP_PASSWORD:-}"
+            SMTP_FROM="${SMTP_FROM:-Portal Web Santamena <noreply@santamena.cl>}"
             EOF
             chmod 600 "$TARGET_APP_DIR/backend/.env"
 

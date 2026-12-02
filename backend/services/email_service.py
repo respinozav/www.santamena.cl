@@ -7,48 +7,64 @@ import logging
 import os
 import smtplib
 from email.message import EmailMessage
+from pathlib import Path
 from typing import Iterable
+from dotenv import load_dotenv
+
+_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=_ENV_PATH)
 
 logger = logging.getLogger("santamena.email")
 
 VENTAS_EMAIL = os.getenv("VENTAS_EMAIL", "ventas@santamena.cl")
-SMTP_HOST = os.getenv("SMTP_HOST", "")
-SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
-SMTP_USER = os.getenv("SMTP_USER", "")
-SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
-SMTP_FROM = os.getenv("SMTP_FROM", "noreply@santamena.cl")
 
 
 def _format_clp(value: int) -> str:
     return f"${value:,}".replace(",", ".")
 
 
+def _get_smtp_config() -> tuple[str, str, int, str, str, str]:
+    ventas_email = os.getenv("VENTAS_EMAIL", "ventas@santamena.cl").strip()
+    smtp_host = os.getenv("SMTP_HOST", "").strip()
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "").strip()
+    smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
+    smtp_from = os.getenv("SMTP_FROM", smtp_user or "noreply@santamena.cl").strip()
+    return ventas_email, smtp_host, smtp_port, smtp_user, smtp_password, smtp_from
+
+
 def _dispatch_smtp(subject: str, body_text: str, reply_to: str | None = None) -> None:
+    ventas_email, smtp_host, smtp_port, smtp_user, smtp_password, smtp_from = _get_smtp_config()
+
+    if not smtp_host or not smtp_user or not smtp_password or smtp_password == "CAMBIAR_PASSWORD_SMTP":
+        raise RuntimeError(
+            "El servicio de correo SMTP no está configurado (faltan SMTP_HOST, SMTP_USER o SMTP_PASSWORD)."
+        )
+
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = SMTP_FROM
-    msg["To"] = VENTAS_EMAIL
+    msg["From"] = smtp_from
+    msg["To"] = ventas_email
     if reply_to:
         msg["Reply-To"] = reply_to
     msg.set_content(body_text)
 
-    if not SMTP_HOST or not SMTP_USER or not SMTP_PASSWORD:
-        logger.info(
-            "SMTP no configurado en entorno actual. Notificación registrada en log:\nAsunto: %s\nDestinatario: %s\n%s",
-            subject,
-            VENTAS_EMAIL,
-            body_text,
-        )
-        return
-
     try:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(msg)
-        logger.info("Correo enviado correctamente a %s (%s)", VENTAS_EMAIL, subject)
+        if smtp_port == 465:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15) as server:
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(smtp_user, smtp_password)
+                server.send_message(msg)
+        logger.info("Correo enviado correctamente a %s (%s)", ventas_email, subject)
     except Exception as exc:
-        logger.error("Error enviando correo SMTP a %s: %s", VENTAS_EMAIL, exc)
+        logger.error("Error enviando correo SMTP a %s: %s", ventas_email, exc)
+        raise RuntimeError(f"No se pudo enviar el correo vía SMTP: {exc}") from exc
 
 
 def enviar_notificacion_pedido(
