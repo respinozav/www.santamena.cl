@@ -2,13 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  FileDown,
   LayoutGrid,
   Layers,
+  Loader2,
   RotateCcw,
   Search,
   X,
 } from 'lucide-react';
 import type { CatalogoProducto } from '../types/catalog';
+import { generateCatalogPdf } from '../utils/catalogPdf';
 import { ProductCard } from './ProductCard';
 
 const ITEMS_PER_PAGE = 12;
@@ -52,6 +55,17 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
 }) => {
   const [groupByCategory, setGroupByCategory] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    if (productos.length === 0 || generatingPdf) return;
+    setGeneratingPdf(true);
+    try {
+      await generateCatalogPdf(productos);
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
 
   useEffect(() => {
     setCurrentPage(1);
@@ -183,27 +197,48 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setGroupByCategory((prev) => !prev)}
-            className={`h-10 px-4 text-sm font-medium rounded-lg border inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              groupByCategory
-                ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-[#0F172A]'
-            }`}
-          >
-            {groupByCategory ? (
-              <>
-                <LayoutGrid className="w-4 h-4" aria-hidden="true" />
-                <span>Vista en grilla</span>
-              </>
-            ) : (
-              <>
-                <Layers className="w-4 h-4" aria-hidden="true" />
-                <span>Agrupar por categoría</span>
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={loading || productos.length === 0 || generatingPdf}
+              className="h-10 px-4 text-sm font-semibold rounded-lg bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-50 disabled:pointer-events-none text-white inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {generatingPdf ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Generando PDF...</span>
+                </>
+              ) : (
+                <>
+                  <FileDown className="w-4 h-4" aria-hidden="true" />
+                  <span>Descargar Catálogo PDF</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setGroupByCategory((prev) => !prev)}
+              className={`h-10 px-4 text-sm font-medium rounded-lg border inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                groupByCategory
+                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-[#0F172A]'
+              }`}
+            >
+              {groupByCategory ? (
+                <>
+                  <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+                  <span>Vista en grilla</span>
+                </>
+              ) : (
+                <>
+                  <Layers className="w-4 h-4" aria-hidden="true" />
+                  <span>Agrupar por categoría</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Category Filter Pills */}

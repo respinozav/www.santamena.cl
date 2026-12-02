@@ -3,8 +3,11 @@ Router de pedidos mayoristas y contacto comercial.
 Persiste solicitudes en `bdsantamena` y despacha notificaciones SMTP a ventas@santamena.cl.
 """
 
+import math
+import threading
+import time
 from datetime import datetime, timezone
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session, joinedload
 
 from database import get_db
@@ -25,6 +28,60 @@ from services.email_service import (
 router = APIRouter(prefix="/api", tags=["Pedidos y Contacto"])
 
 OFICINA_RETIRO = "Retiro en Oficina Central — Huérfanos 1044, Oficina 85, Santiago Centro"
+
+RATE_LIMIT_MAX_EMAILS = 2
+RATE_LIMIT_WINDOW_SECONDS = 3600
+_rate_limit_lock = threading.Lock()
+_contacto_rate_limit: dict[str, list[float]] = {}
+
+
+def _get_client_ip(request: Request) -> str:
+    forwarded_for = request.headers.get("x-forwarded-for", "")
+    if forwarded_for:
+        first_ip = forwarded_for.split(",")[0].strip()
+        if first_ip:
+            return first_ip
+    real_ip = request.headers.get("x-real-ip", "").strip()
+    if real_ip:
+        return real_ip
+    return request.client.host if request.client else "unknown"
+
+
+def _check_rate_limit(client_ip: str) -> None:
+    now_mono = time.monotonic()
+    with _rate_limit_lock:
+        recent = [
+            ts
+            for ts in _contacto_rate_limit.get(client_ip, [])
+            if now_mono - ts < RATE_LIMIT_WINDOW_SECONDS
+        ]
+        if recent:
+            _contacto_rate_limit[client_ip] = recent
+        else:
+            _contacto_rate_limit.pop(client_ip, None)
+
+        if len(recent) >= RATE_LIMIT_MAX_EMAILS:
+            remaining_sec = RATE_LIMIT_WINDOW_SECONDS - (now_mono - recent[0])
+            remaining_min = max(1, math.ceil(remaining_sec / 60))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=(
+                    f"Has alcanzado el límite de {RATE_LIMIT_MAX_EMAILS} consultas por hora "
+                    f"desde tu conexión. Intenta nuevamente en {remaining_min} minuto(s)."
+                ),
+            )
+
+
+def _record_rate_limit(client_ip: str) -> None:
+    now_mono = time.monotonic()
+    with _rate_limit_lock:
+        recent = [
+            ts
+            for ts in _contacto_rate_limit.get(client_ip, [])
+            if now_mono - ts < RATE_LIMIT_WINDOW_SECONDS
+        ]
+        recent.append(now_mono)
+        _contacto_rate_limit[client_ip] = recent
 
 
 @router.post("/pedidos", response_model=PedidoOut, status_code=status.HTTP_201_CREATED)
@@ -182,7 +239,10 @@ def crear_pedido_mayorista(
 
 
 @router.post("/contacto", response_model=ContactoOut, status_code=status.HTTP_201_CREATED)
-def enviar_contacto_comercial(payload: ContactoCreate):
+def enviar_contacto_comercial(payload: ContactoCreate, request: Request):
+    client_ip = _get_client_ip(request)
+    _check_rate_limit(client_ip)
+
     now = datetime.now(timezone.utc)
     contacto_folio = f"CON-{now.strftime('%Y%m%d%H%M%S')}"
 
@@ -201,6 +261,8 @@ def enviar_contacto_comercial(payload: ContactoCreate):
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=str(exc),
         ) from exc
+
+    _record_rate_limit(client_ip)
 
     return ContactoOut(
         id=contacto_folio,
