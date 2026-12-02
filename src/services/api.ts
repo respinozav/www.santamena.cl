@@ -16,9 +16,11 @@ async function handleResponse<T>(res: Response): Promise<T> {
     const detail =
       typeof data?.detail === 'string'
         ? data.detail
-        : typeof data?.message === 'string'
-          ? data.message
-          : 'No se pudo procesar la solicitud. Intente nuevamente.';
+        : Array.isArray(data?.detail) && typeof data.detail[0]?.msg === 'string'
+          ? data.detail[0].msg
+          : typeof data?.message === 'string'
+            ? data.message
+            : 'No se pudo procesar la solicitud. Intente nuevamente.';
     throw new Error(detail);
   }
   return data as T;

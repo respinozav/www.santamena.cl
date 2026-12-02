@@ -196,7 +196,7 @@ def enviar_contacto_comercial(payload: ContactoCreate):
             telefono=payload.telefono.strip(),
             mensaje=payload.mensaje.strip(),
         )
-    except RuntimeError as exc:
+    except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=str(exc),

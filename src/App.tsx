@@ -5,6 +5,7 @@ import { Footer } from './components/Footer';
 import { HeroBanner } from './components/HeroBanner';
 import { type ActiveCategoryFilter, Navbar } from './components/Navbar';
 import { ServicePillars } from './components/ServicePillars';
+import { WhatsAppFloat } from './components/WhatsAppFloat';
 import { fetchCatalogoProductos } from './services/api';
 import type { CatalogoProducto } from './types/catalog';
 
@@ -76,6 +77,8 @@ export default function App() {
       </main>
 
       <Footer onSelectCategory={setActiveCategory} />
+
+      <WhatsAppFloat />
     </div>
   );
 }

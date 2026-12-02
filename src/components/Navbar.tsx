@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, MapPin, Search, X } from 'lucide-react';
+import { ExternalLink, Mail, MapPin, Search, X } from 'lucide-react';
 
 export type ActiveCategoryFilter = string;
 
@@ -130,13 +130,22 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Primary Action: Contact Link */}
+        {/* Primary Actions: Portal de Pedidos & Contact Link */}
         <div className="flex items-center gap-2 shrink-0">
           <a
-            href="#contacto"
-            className="h-10 px-4 bg-[#E11D48] hover:bg-[#BE123C] active:bg-[#9F1239] text-white text-sm font-semibold rounded-md inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D48] focus-visible:ring-offset-2"
+            href="https://pedidos.santamena.cl"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-9 sm:h-10 px-3 sm:px-4 bg-[#0F172A] hover:bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold rounded-md inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A8A] focus-visible:ring-offset-2"
           >
-            <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Pedidos</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href="#contacto"
+            className="h-9 sm:h-10 px-3 sm:px-4 bg-[#E11D48] hover:bg-[#BE123C] active:bg-[#9F1239] text-white text-xs sm:text-sm font-semibold rounded-md inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D48] focus-visible:ring-offset-2"
+          >
+            <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
             <span>Cotizar</span>
           </a>
         </div>
