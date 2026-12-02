@@ -1,0 +1,77 @@
+name: Deploy www.santamena.cl to AWS Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production-www-santamena
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Despliegue (production)
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Ejecutar despliegue vía SSH en AWS
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          DEPLOY_BRANCH: main
+          AWS_HOST_BD: ${{ vars.AWS_HOST_BD || secrets.AWS_HOST_BD }}
+          AWS_SCHEME_BD: ${{ vars.AWS_SCHEME_BD || secrets.AWS_SCHEME_BD }}
+          AWS_USER_BD: ${{ vars.AWS_USER_BD || secrets.AWS_USER_BD }}
+          AWS_PASSWORD_BD: ${{ secrets.AWS_PASSWORD_BD || vars.AWS_PASSWORD_BD }}
+        with:
+          host: ${{ vars.AWS_HOST || secrets.AWS_HOST }}
+          username: ${{ vars.AWS_USERNAME || secrets.AWS_USERNAME }}
+          key: ${{ secrets.AWS_PRIVATE_KEY }}
+          command_timeout: 20m
+          timeout: 60s
+          envs: DEPLOY_BRANCH,AWS_HOST_BD,AWS_SCHEME_BD,AWS_USER_BD,AWS_PASSWORD_BD
+          script: |
+            set -e
+
+            TARGET_APP_DIR="/var/www/www.santamena.cl"
+            REPO_URL="https://github.com/respinozav/www.santamena.cl.git"
+            BRANCH="${DEPLOY_BRANCH:-main}"
+
+            echo "=== Preparando directorio $TARGET_APP_DIR ==="
+            if [ ! -d "$TARGET_APP_DIR/.git" ]; then
+              sudo mkdir -p "$TARGET_APP_DIR"
+              sudo chown -R "$(whoami)":"$(whoami)" "$TARGET_APP_DIR"
+              git clone "$REPO_URL" "$TARGET_APP_DIR"
+            fi
+
+            sudo chown -R "$(whoami)":"$(whoami)" "$TARGET_APP_DIR"
+            cd "$TARGET_APP_DIR"
+
+            git fetch origin "$BRANCH"
+            git checkout "$BRANCH" 2>/dev/null || git checkout -B "$BRANCH" "origin/$BRANCH"
+            git reset --hard "origin/$BRANCH"
+            git clean -fd -e backend/.env
+
+            echo "=== Sincronizando credenciales en backend/.env ==="
+            cat > "$TARGET_APP_DIR/backend/.env" <<EOF
+            DB_HOST="$AWS_HOST_BD"
+            DB_PORT="5432"
+            DB_NAME="postgres"
+            DB_USER="$AWS_USER_BD"
+            DB_PASSWORD="$AWS_PASSWORD_BD"
+            DB_SCHEMA="${AWS_SCHEME_BD:-bdsantamena}"
+            DB_SSLMODE="require"
+            EOF
+            chmod 600 "$TARGET_APP_DIR/backend/.env"
+
+            echo "=== Ejecutando deploy/deploy.sh ==="
+            chmod +x "$TARGET_APP_DIR/deploy/deploy.sh"
+            bash "$TARGET_APP_DIR/deploy/deploy.sh"
+
+            echo "=== Verificando catálogo en producción ==="
+            SERVICE_PORT=$(grep -oE -- "--port[[:space:]]+[0-9]+" /etc/systemd/system/www-santamena.service | awk '{print $2}' | head -n1 || echo "8010")
+            curl -sf "http://127.0.0.1:${SERVICE_PORT}/api/health"
+            echo ""
+            echo "Productos activos en catálogo:"
+            curl -sf "http://127.0.0.1:${SERVICE_PORT}/api/catalogo-productos" | python3 -c "import sys, json; data = json.load(sys.stdin); print(len(data))"
