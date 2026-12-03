@@ -1,6 +1,6 @@
 import React from 'react';
 
-const WHATSAPP_NUMBER = '5691234567';
+const WHATSAPP_NUMBER = '56962447350';
 const WHATSAPP_MESSAGE = encodeURIComponent('Hola Santamena, necesito cotizar.');
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`;
 

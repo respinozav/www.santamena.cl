@@ -293,18 +293,19 @@ function drawFooterPage(
   doc.setTextColor(226, 232, 240);
   doc.text('Dirección: Huérfanos 1044, Oficina 85, Santiago Centro, Chile.', cardX + 14, cardY + 109);
   doc.text('Correo de Ventas: ventas@santamena.cl', cardX + 14, cardY + 118);
-  doc.text('Sitio Web: https://www.santamena.cl', cardX + 14, cardY + 127);
-  doc.text('Portal de Pedidos: https://pedidos.santamena.cl', cardX + 14, cardY + 136);
+  doc.text('WhatsApp Ventas: +56 9 6244 7350', cardX + 14, cardY + 127);
+  doc.text('Sitio Web: https://www.santamena.cl', cardX + 14, cardY + 136);
+  doc.text('Portal de Pedidos: https://pedidos.santamena.cl', cardX + 14, cardY + 145);
 
   // Legal notice box matching Footer.tsx
   doc.setFillColor(30, 41, 59);
   doc.setDrawColor(51, 65, 85);
-  doc.roundedRect(cardX + 14, cardY + 150, cardW - 28, 30, 2.5, 2.5, 'FD');
+  doc.roundedRect(cardX + 14, cardY + 154, cardW - 28, 30, 2.5, 2.5, 'FD');
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(244, 63, 94);
-  doc.text('AVISO LEGAL (+18)', cardX + 20, cardY + 159);
+  doc.text('AVISO LEGAL (+18)', cardX + 20, cardY + 163);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
@@ -313,7 +314,7 @@ function drawFooterPage(
     'Venta exclusiva de productos de tabaco a mayores de 18 años en cumplimiento de la Ley N° 19.419 y Ley N° 20.660 sobre comercialización de tabaco en Chile.',
     cardW - 40
   );
-  doc.text(legalLines, cardX + 20, cardY + 166);
+  doc.text(legalLines, cardX + 20, cardY + 170);
 
   // Bottom copyright inside card
   const year = downloadDate.getFullYear();
@@ -478,7 +479,7 @@ export async function generateCatalogPdf(productos: CatalogoProducto[]): Promise
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...TEXT_MUTED);
-    doc.text('www.santamena.cl · ventas@santamena.cl', 12, 287);
+    doc.text('www.santamena.cl · ventas@santamena.cl · WhatsApp +56 9 6244 7350', 12, 287);
 
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(...DARK_SLATE);

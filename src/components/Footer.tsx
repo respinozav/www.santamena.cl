@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, MapPin, ShieldAlert } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, ShieldAlert } from 'lucide-react';
 import type { ActiveCategoryFilter } from './Navbar';
 
 interface FooterProps {
@@ -93,6 +93,17 @@ export const Footer: React.FC<FooterProps> = ({ onSelectCategory }) => {
                 <Mail className="w-4 h-4 text-[#F43F5E] shrink-0" aria-hidden="true" />
                 <a href="mailto:ventas@santamena.cl" className="hover:text-white underline">
                   ventas@santamena.cl
+                </a>
+              </p>
+              <p className="flex items-center gap-2.5">
+                <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" aria-hidden="true" />
+                <a
+                  href="https://wa.me/56962447350"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white underline"
+                >
+                  +56 9 6244 7350
                 </a>
               </p>
             </div>

@@ -7,6 +7,7 @@ import {
   Loader2,
   Mail,
   MapPin,
+  MessageCircle,
   Send,
 } from 'lucide-react';
 import { submitContacto } from '../services/api';
@@ -106,6 +107,21 @@ export const AboutContactSection: React.FC = () => {
                       className="text-[#1E3A8A] hover:underline font-medium"
                     >
                       ventas@santamena.cl
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-[#0F172A]">WhatsApp Ventas</p>
+                    <a
+                      href="https://wa.me/56962447350"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#1E3A8A] hover:underline font-medium"
+                    >
+                      +56 9 6244 7350
                     </a>
                   </div>
                 </div>
