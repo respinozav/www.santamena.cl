@@ -66,13 +66,13 @@ export const AboutContactSection: React.FC = () => {
                 Sobre Santamena
               </p>
               <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight text-balance">
-                Respaldo Mayorista para Comercios en Santiago
+                Distribuidora de Cigarros y Abarrotes para Comercios en Chile
               </h2>
               <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-                En <strong>Santamena</strong> nos dedicamos a la distribución mayorista de{' '}
-                <strong>abarrotes y tabacos</strong>, ofreciendo abastecimiento confiable, precios
-                competitivos y respuesta ágil para almacenes de barrio, minimarkets, botillerías y
-                distribuidores.
+                En <strong>Santamena</strong> somos una distribuidora mayorista de{' '}
+                <strong>cigarros, tabacos y abarrotes</strong>, ofreciendo abastecimiento confiable,
+                venta por cajas y respuesta ágil para almacenes de barrio, minimarkets, botillerías
+                y distribuidores.
               </p>
               <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
                 Trabajamos con documentación tributaria clara —diferenciando productos afectos a IVA

@@ -37,14 +37,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           {/* Primary B2B Commercial Copy */}
           <div className="lg:col-span-7 flex flex-col justify-center">
             <p className="text-xs sm:text-sm font-medium text-rose-300 tracking-wide mb-3">
-              Distribuidora Mayorista B2B · Santiago Centro, Chile
+              Distribuidora de Cigarros y Abarrotes · Santiago Centro, Chile
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-white leading-[1.12] text-balance">
-              Abastecimiento Mayorista de Abarrotes y Tabacos para tu Negocio
+              Abastecimiento Mayorista de Cigarros, Tabacos y Abarrotes para tu Negocio
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
-              Precios competitivos por bulto, stock permanente en marcas de alta rotación y
-              atención directa para almacenes, minimarkets, botillerías y distribuidores.
+              Venta por cajas con stock permanente en marcas de alta rotación y despacho directo
+              para almacenes, minimarkets, botillerías y distribuidores en Chile.
             </p>
 
             {/* Primary & Secondary CTAs */}
