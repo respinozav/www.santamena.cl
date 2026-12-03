@@ -315,6 +315,72 @@ export const AboutContactSection: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Preguntas Frecuentes (SEO + Paridad con FAQPage JSON-LD) */}
+        <div className="mt-14 pt-10 border-t border-slate-200">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold text-[#1E3A8A] tracking-wide uppercase">
+              Preguntas Frecuentes
+            </p>
+            <h2 className="mt-1 text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
+              Compra Mayorista de Tabaco, Cigarros, Encendedores y Abarrotes
+            </h2>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <article className="p-5 bg-[#F8FAFC] border border-slate-200 rounded-lg">
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                ¿Cómo comprar cigarros, tabaco y abarrotes por mayor en Santamena?
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Puedes revisar nuestro catálogo completo en línea, descargar el catálogo en PDF o
+                cotizar directamente por el formulario web, correo{' '}
+                <a href="mailto:ventas@santamena.cl" className="text-[#1E3A8A] hover:underline">
+                  ventas@santamena.cl
+                </a>{' '}
+                o WhatsApp <strong>+56 9 6244 7350</strong>.
+              </p>
+            </article>
+
+            <article className="p-5 bg-[#F8FAFC] border border-slate-200 rounded-lg">
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                ¿Realizan despacho a almacenes, minimarkets y botillerías?
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Sí, somos distribuidora mayorista con despacho a comercios establecidos en Santiago
+                y Chile, desde nuestra oficina central en Huérfanos 1044, Oficina 85, Santiago Centro.
+              </p>
+            </article>
+
+            <article className="p-5 bg-[#F8FAFC] border border-slate-200 rounded-lg">
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                ¿Cuál es el formato de venta mayorista?
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Trabajamos venta mayorista por cajas en cigarros, tabacos, encendedores y abarrotes,
+                con documentación tributaria clara (abarrotes afectos a IVA y tabacos exentos de IVA).
+              </p>
+            </article>
+
+            <article className="p-5 bg-[#F8FAFC] border border-slate-200 rounded-lg">
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                ¿Dónde realizar pedidos frecuentes como cliente registrado?
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Nuestros clientes comerciales pueden ingresar directamente al portal de pedidos en{' '}
+                <a
+                  href="https://pedidos.santamena.cl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#1E3A8A] hover:underline"
+                >
+                  pedidos.santamena.cl
+                </a>
+                .
+              </p>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
   );
